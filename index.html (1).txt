@@ -1,0 +1,259 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Waiting for You ❤️</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    color: white;
+    text-align: center;
+    overflow-x: hidden;
+  }
+
+
+  .section {
+    min-height: 100vh;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #ff758c, #ff7eb3);
+    padding: 20px;
+  }
+
+
+  .active { display: flex; }
+
+
+  #countdown {
+    font-size: 1.5rem;
+    font-weight: bold;
+    background: rgba(255,255,255,0.2);
+    padding: 15px 30px;
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(255,255,255,0.4);
+    margin-bottom: 20px;
+  }
+
+
+  .quote {
+    font-size: 1.3rem;
+    margin-top: 10px;
+    font-style: italic;
+    background: rgba(0,0,0,0.2);
+    padding: 10px 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    animation: fadeInOut 3s ease-in-out infinite;
+  }
+
+
+  @keyframes fadeInOut { 0%,100% {opacity:0;}50%{opacity:1;} }
+
+
+  .hearts { position: fixed; width: 100%; height: 100%; top: 0; left: 0; pointer-events: none; overflow: hidden; }
+  .heart { position: absolute; bottom: -20px; color: rgba(255,255,255,0.8); font-size: 20px; animation: floatUp 5s linear infinite; }
+  @keyframes floatUp {0%{transform:translateY(0) scale(1);opacity:1;}100%{transform:translateY(-100vh) scale(1.5);opacity:0;}}
+
+
+  button {
+    padding: 15px 30px;
+    font-size: 18px;
+    border-radius: 25px;
+    border: none;
+    background: white;
+    color: #ff758c;
+    cursor: pointer;
+    margin: 10px;
+    font-weight: bold;
+    box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    transition: transform 0.2s;
+  }
+
+
+  button:hover { transform: scale(1.1); }
+
+
+  /* Photos section */
+  #imageContainer {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 15px;
+    width: 90%;
+    margin-top: 20px;
+    min-height: 300px;
+  }
+
+
+  .box {
+    width: 80px;
+    height: 80px;
+    border: 2px dashed rgba(255,255,255,0.5);
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(255,255,255,0.05);
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.5);
+  }
+
+
+  img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+
+
+</style>
+</head>
+<body>
+
+
+<!-- Music -->
+<audio id="bgAudio" loop preload="auto">
+  <source src="https://www.dropbox.com/scl/fi/ycvggorxqp2fawiqgogoi/Vendiminnu-Neevanta-Amaran-_-Telugu-Song-1.mp3?rlkey=k8bzvvmjgevvl7vjzg43nk1bw&st=8i5mjcte&raw=1" type="audio/mpeg">
+  Your browser does not support the audio element.
+</audio>
+
+
+<!-- Hearts -->
+<div class="hearts" id="hearts"></div>
+
+
+<!-- Countdown Section -->
+<div class="section active" id="countdownSection">
+  <div id="countdown"></div>
+  <div class="quote">"I'll come for u Bangaaram 💕"</div>
+  <button id="playBtn">▶ Play Music</button>
+  <button id="goPhotos">📸 Go to Photos</button>
+</div>
+
+
+<!-- Photos Section -->
+<div class="section" id="photosSection">
+  <button id="backBtn">⬅ Back</button>
+  <h1>Waiting for Our first picture here 💖</h1>
+  <div id="imageContainer">
+    <!-- 16 empty boxes -->
+    <div class="box">Empty</div><div class="box">Empty</div><div class="box">Empty</div>
+    <div class="box">Empty</div><div class="box">Empty</div><div class="box">Empty</div>
+    <div class="box">Empty</div><div class="box">Empty</div><div class="box">Empty</div>
+    <div class="box">Empty</div><div class="box">Empty</div><div class="box">Empty</div>
+    <div class="box">Empty</div><div class="box">Empty</div><div class="box">Empty</div>
+    <div class="box">Empty</div>
+  </div>
+  <input type="file" id="fileInput" accept="image/*" style="display:none;" multiple>
+  <button id="uploadBtn">Upload Pics</button>
+</div>
+
+
+<script>
+  const countdownSection = document.getElementById('countdownSection');
+  const photosSection = document.getElementById('photosSection');
+  const goPhotos = document.getElementById('goPhotos');
+  const backBtn = document.getElementById('backBtn');
+  const audio = document.getElementById('bgAudio');
+  const playBtn = document.getElementById('playBtn');
+
+
+  goPhotos.addEventListener('click', () => {
+    countdownSection.classList.remove('active');
+    photosSection.classList.add('active');
+  });
+
+
+  backBtn.addEventListener('click', () => {
+    photosSection.classList.remove('active');
+    countdownSection.classList.add('active');
+  });
+
+
+  playBtn.addEventListener('click', () => {
+    if(audio.paused){
+      audio.volume = 1;
+      audio.play().catch(err=>alert("Audio could not play."));
+      playBtn.textContent = "⏸ Pause Music";
+    } else {
+      audio.pause();
+      playBtn.textContent = "▶ Play Music";
+    }
+  });
+
+
+  // Countdown
+  const targetDate = new Date("May 17, 2026 00:00:00").getTime();
+  const countdown = document.getElementById("countdown");
+
+
+  setInterval(() => {
+    const now = new Date().getTime();
+    const distance = targetDate - now;
+    if(distance < 0){ countdown.innerHTML="She is here 💕"; return; }
+
+
+    const days = Math.floor(distance / (1000*60*60*24));
+    const hours = Math.floor((distance % (1000*60*60*24)) / (1000*60*60));
+    const minutes = Math.floor((distance % (1000*60*60)) / (1000*60));
+    const seconds = Math.floor((distance % (1000*60)) / 1000);
+    countdown.innerHTML = `${days} Days ${hours} Hrs ${minutes} Min ${seconds} Sec`;
+  }, 1000);
+
+
+  // Floating hearts
+  const heartsContainer = document.getElementById("hearts");
+  function createHeart() {
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.style.left = Math.random()*100+"vw";
+    heart.style.fontSize = Math.random()*20+15+"px";
+    heart.innerHTML = "❤";
+    heartsContainer.appendChild(heart);
+    setTimeout(()=>heart.remove(),5000);
+  }
+  setInterval(createHeart,500);
+
+
+  // Photos upload
+  const uploadBtn = document.getElementById('uploadBtn');
+  const fileInput = document.getElementById('fileInput');
+  const imageContainer = document.getElementById('imageContainer');
+  const boxes = document.querySelectorAll('.box');
+
+
+  uploadBtn.addEventListener('click', ()=>fileInput.click());
+  fileInput.addEventListener('change', (event)=>{
+    const files = event.target.files;
+    if(files.length>0){
+      let boxIndex=0;
+      files.forEach(file=>{
+        if(boxIndex<boxes.length){
+          const reader = new FileReader();
+          reader.onload = function(e){
+            boxes[boxIndex].innerHTML='';
+            const img=document.createElement('img');
+            img.src=e.target.result;
+            boxes[boxIndex].appendChild(img);
+          }
+          reader.readAsDataURL(file);
+          boxIndex++;
+        } else {
+          const reader = new FileReader();
+          reader.onload = function(e){
+            const newBox=document.createElement('div');
+            newBox.classList.add('box');
+            const img=document.createElement('img');
+            img.src=e.target.result;
+            newBox.appendChild(img);
+            imageContainer.appendChild(newBox);
+          }
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+  });
+
+
+</script>
+</body>
+</html>
